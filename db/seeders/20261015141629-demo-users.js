@@ -6,6 +6,13 @@ module.exports = {
 
     const users = [
       {
+        school_id: '2099-0000',
+        full_name: 'Demo Admin',
+        email: 'demo.admin@test',
+        role: 'ADMIN',
+        password_hash: '$2b$10$dMlpoIsjkTsJgWy4wGIZ7u7Y4EXusYasQrhUyEv8Iw7.RGPQudQoS',
+      },
+      {
         school_id: '2099-0001',
         full_name: 'Demo Player One',
         email: 'demo.player.one@test',
@@ -77,6 +84,7 @@ module.exports = {
       {
         school_id: {
           [require('sequelize').Op.in]: [
+            '2099-0000',
             '2099-0001',
             '2099-0002',
             '2099-0003',

@@ -1,8 +1,6 @@
 const { mapDatabaseError } = require('../errors/db-errors');
 
 function errorHandler(err, req, res, next) {
-  console.error(err);
-
   const databaseError = mapDatabaseError(err);
 
   if (databaseError) {
@@ -16,6 +14,9 @@ function errorHandler(err, req, res, next) {
 
   const status = err.status || 500;
   const isServerFault = status >= 500;
+  if (isServerFault) {
+    console.error(err);
+  }
 
   return res.status(status).json({
     error: {
@@ -23,6 +24,7 @@ function errorHandler(err, req, res, next) {
       message: isServerFault
         ? 'Something went wrong on the server.'
         : err.message,
+      ...(err.details ? { details: err.details } : {}),
     },
   });
 }
