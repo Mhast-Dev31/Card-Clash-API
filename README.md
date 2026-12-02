@@ -49,6 +49,7 @@ npm run dev
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 | JWT_SECRET | (your own secret) | Secret used to sign login tokens. Never commit this. |
 | JWT_EXPIRES_IN | 1h | Login token lifetime. |
+| CORS_ORIGINS | http://localhost:5173 | Browser origins allowed to call the API. |
 
 ## Endpoints (Hub Contract v1.2)
 
