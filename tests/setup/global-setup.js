@@ -1,17 +1,18 @@
-// Runs ONCE before all tests. Jest sets NODE_ENV=test, so src/config/env.js picks
-// the test database (<DB_NAME>_test): your own data is never touched.
-// The test database is rebuilt from the migrations and the seed data every run,
-// so every test run starts from the same, known rows.
+// Rebuilds the test database (<DB_NAME>_test) before Jest runs so every test suite
+// starts from clean migrations and seed data without touching the development database.
 const { execSync } = require('child_process');
 
 module.exports = async () => {
-  const run = (command) => execSync(command, { stdio: 'pipe', env: { ...process.env, NODE_ENV: 'test' } });
+  const execOpts = {
+    stdio: 'pipe',
+    env: { ...process.env, NODE_ENV: 'test' },
+  };
   try {
-    run('npx sequelize-cli db:create');
+    execSync('npx sequelize-cli db:create', execOpts);
   } catch {
-    // The test database exists already. That is fine.
+    // Database already exists.
   }
-  run('node scripts/db-wipe.js');
-  run('npx sequelize-cli db:migrate');
-  run('npx sequelize-cli db:seed:all');
+  execSync('node scripts/db-wipe.js', execOpts);
+  execSync('npx sequelize-cli db:migrate', execOpts);
+  execSync('npx sequelize-cli db:seed:all', execOpts);
 };

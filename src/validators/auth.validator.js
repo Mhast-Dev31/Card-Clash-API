@@ -1,44 +1,15 @@
 const { body } = require('express-validator');
 
-const schoolIdRule = body('school_id')
-  .isString()
-  .withMessage('school_id must be text.')
-  .trim()
-  .matches(/^[A-Za-z0-9][A-Za-z0-9-]{2,19}$/)
-  .withMessage('school_id must be 3 to 20 letters, numbers or hyphens.');
-
-const passwordRule = body('password')
-  .isString()
-  .withMessage('password must be text.')
-  .isLength({ min: 8, max: 72 })
-  .withMessage('password must be 8 to 72 characters.')
-  .matches(/[A-Za-z]/)
-  .withMessage('password must contain a letter.')
-  .matches(/[0-9]/)
-  .withMessage('password must contain a number.');
-
 const registerRules = [
-  schoolIdRule,
-  body('full_name')
-    .isString()
-    .withMessage('full_name must be text.')
-    .trim()
-    .isLength({ min: 2, max: 100 })
-    .withMessage('full_name must be 2 to 100 characters.'),
-  body('email')
-    .isEmail()
-    .withMessage('email must be valid.')
-    .normalizeEmail()
-    .isLength({ max: 255 })
-    .withMessage('email must be at most 255 characters.'),
-  passwordRule,
+  body('school_id').isString().trim().isLength({ min: 1, max: 20 }).withMessage('school_id is required'),
+  body('full_name').isString().trim().isLength({ min: 1, max: 100 }).withMessage('full_name is required'),
+  body('email').isEmail().normalizeEmail().withMessage('email must be valid'),
+  body('password').isString().isLength({ min: 8 }).withMessage('password must be at least 8 characters'),
 ];
 
 const loginRules = [
-  schoolIdRule,
-  body('password')
-    .isString()
-    .withMessage('password must be text.'),
+  body('school_id').isString().trim().notEmpty().withMessage('school_id is required'),
+  body('password').isString().notEmpty().withMessage('password is required'),
 ];
 
 module.exports = { registerRules, loginRules };

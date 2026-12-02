@@ -5,7 +5,10 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "start:render": "npx sequelize-cli db:migrate && node scripts/create-admin.js && node src/server.js",
     "dev": "node --watch src/server.js",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
     "db:create": "sequelize-cli db:create",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:status": "sequelize-cli db:migrate:status",
@@ -18,6 +21,18 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "./tests/setup/global-setup.js",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "html"
+    ]
   },
   "author": "Mhast-Dev31",
   "license": "ISC",
@@ -33,9 +48,7 @@
     "multer": "^2.5.0",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
-    "sequelize": "^6.37.8",
-    "swagger-ui-express": "^5.0.1",
-    "yaml": "^2.9.1"
+    "sequelize": "^6.37.8"
   },
   "devDependencies": {
     "jest": "^30.5.2",

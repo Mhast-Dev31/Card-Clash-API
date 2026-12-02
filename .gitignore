@@ -12,7 +12,9 @@ Thumbs.db
 # logs
 *.log
 
-# generated test and uploaded files
-coverage/
+# uploaded files
 uploads/*/*
 !uploads/*/.gitkeep
+
+# test coverage
+coverage/

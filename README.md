@@ -35,17 +35,6 @@ npm run db:check
 npm run dev
 ```
 
-## Demo accounts
-
-The seed data uses the local-only `DEMO_PASSWORD` value from `.env` for development and Postman checks.
-
-| School ID | Role | Purpose |
-|---|---|---|
-| `2099-0001` | PLAYER | Seeded player account |
-| `2099-0005` | ADMIN | Seeded admin account for local RBAC checks |
-
-Do not use these demo credentials in production.
-
 ## Environment variables
 
 | Key | Example | Purpose |
@@ -58,10 +47,9 @@ Do not use these demo credentials in production.
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
-| JWT_SECRET | (your own 64-character secret) | Signs login tokens. Never commit this value. |
+| JWT_SECRET | (your own secret) | Secret used to sign login tokens. Never commit this. |
 | JWT_EXPIRES_IN | 1h | Login token lifetime. |
-| CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to call the API. |
-| DEMO_PASSWORD | (your own) | Local-only password for seeded demo accounts and tests. Never commit this value. |
+| CORS_ORIGINS | http://localhost:5173 | Browser origins allowed to call the API. |
 
 ## Endpoints (Hub Contract v1.2)
 
@@ -72,6 +60,15 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+| POST | /auth/register | Create a PLAYER account | 201 |
+| POST | /auth/login | Log in and receive a JWT | 200 |
+| GET | /auth/me | Read the authenticated account | 200 |
+| GET | /question-sets | List question sets with pagination | 200 |
+| GET | /question-sets/:id/questions | List a question set's questions and choices | 200 |
+| POST | /game-sessions | Create a game session | 201 |
+| POST | /game-sessions/:id/players | Join a game session | 201 |
+| POST | /game-sessions/:id/start | Start a lobby | 200 |
+| POST | /game-sessions/:id/finish | Finish a game and record results | 200 |
 
 ## What "completed" means in my game
 

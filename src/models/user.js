@@ -5,7 +5,7 @@ module.exports = (sequelize, DataTypes) =>
     'User',
     {
       user_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-      school_id: { type: DataTypes.STRING(20), allowNull: false, unique: true },
+      school_id: { type: DataTypes.STRING(50), allowNull: false, unique: true },
       full_name: { type: DataTypes.STRING(100), allowNull: false },
       email: { type: DataTypes.STRING(255), allowNull: false, unique: true },
       role: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'PLAYER' },
@@ -16,8 +16,6 @@ module.exports = (sequelize, DataTypes) =>
       timestamps: true,
       createdAt: 'created_at',
       updatedAt: false,
-      // Week 12: the hash never leaves the database by accident.
-      // Only the login query asks for it, with User.scope('withPassword').
       defaultScope: { attributes: { exclude: ['password_hash'] } },
       scopes: { withPassword: { attributes: { include: ['password_hash'] } } },
     }

@@ -1,11 +1,9 @@
-const { UniqueConstraintError } = require('sequelize');
-const env = require('../config/env');
 const password = require('../security/password');
 const token = require('../security/token');
 const userRepository = require('../repositories/user.repository');
 const { conflict, unauthorized } = require('../errors/app-error');
 
-function toJson(user) {
+function publicUser(user) {
   return {
     user_id: user.user_id,
     school_id: user.school_id,
@@ -15,50 +13,39 @@ function toJson(user) {
   };
 }
 
-async function register(data) {
-  const passwordHash = await password.hash(data.password);
-
-  try {
-    const user = await userRepository.create({
-      school_id: data.school_id,
-      full_name: data.full_name,
-      email: data.email,
-      role: 'PLAYER',
-      password_hash: passwordHash,
-    });
-    return toJson(user);
-  } catch (error) {
-    if (!(error instanceof UniqueConstraintError)) throw error;
-
-    const fields = error.errors.map((item) => item.path);
-    if (fields.includes('school_id')) {
-      throw conflict('SCHOOL_ID_TAKEN', 'That school ID is already registered.');
-    }
-    if (fields.includes('email')) {
-      throw conflict('EMAIL_TAKEN', 'That email is already registered.');
-    }
-    throw error;
+async function register({ school_id, full_name, email, password: rawPassword }) {
+  if (await userRepository.findBySchoolId(school_id)) {
+    throw conflict('SCHOOL_ID_TAKEN', 'That school ID is already registered.');
   }
+  if (await userRepository.findByEmail(email)) {
+    throw conflict('EMAIL_TAKEN', 'That email is already registered.');
+  }
+
+  const user = await userRepository.create({
+    school_id,
+    full_name,
+    email,
+    password_hash: await password.hash(rawPassword),
+    role: 'PLAYER',
+  });
+  return publicUser(user);
 }
 
-async function login(schoolId, plainPassword) {
-  const user = await userRepository.findForLogin(schoolId);
-  const matches = await password.matches(plainPassword, user && user.password_hash);
-
-  if (!matches) {
-    throw unauthorized('Invalid school ID or password.', 'INVALID_CREDENTIALS');
+async function login({ school_id, password: rawPassword }) {
+  const user = await userRepository.findForLogin(school_id);
+  const matches = await password.matches(rawPassword, user && user.password_hash);
+  if (!user || !matches) {
+    throw unauthorized('School ID or password is incorrect.', 'INVALID_CREDENTIALS');
   }
-
   return {
     token: token.issue(user),
-    token_type: 'Bearer',
-    expires_in: env.jwt.expiresIn,
-    user: toJson(user),
+    user: publicUser(user),
   };
 }
 
-function current(account) {
-  return toJson(account);
+function getProfile(account) {
+  if (!account) throw unauthorized();
+  return publicUser(account);
 }
 
-module.exports = { register, login, current, toJson };
+module.exports = { register, login, getProfile, publicUser };
