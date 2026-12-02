@@ -20,6 +20,7 @@ async function findFinishedGamePlayers(since) {
           ON gr.participant_id = pm.participant_id
          AND gr.session_id = gs.id
         WHERE pm.player_id = p.id
+          AND gr.final_status = 'COMPLETED'
       ) AS completed
 
     FROM game_sessions gs
