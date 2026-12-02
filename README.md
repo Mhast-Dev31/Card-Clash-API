@@ -8,6 +8,8 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
+Live API: https://card-clash-api-mhast.onrender.com/api/v1
+
 ## Tech stack
 
 | Layer | Tool |
@@ -51,7 +53,7 @@ npm run dev
 | JWT_EXPIRES_IN | 1h | Login token lifetime. |
 | CORS_ORIGINS | http://localhost:5173 | Browser origins allowed to call the API. |
 
-## Endpoints (Hub Contract v1.2)
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
@@ -60,19 +62,24 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+| GET | /openapi.json | Read the OpenAPI 3 specification JSON | 200 |
+| GET | /docs/ | Open Swagger UI interactive API docs | 200 |
 | POST | /auth/register | Create a PLAYER account | 201 |
 | POST | /auth/login | Log in and receive a JWT | 200 |
 | GET | /auth/me | Read the authenticated account | 200 |
-| GET | /question-sets | List question sets with pagination | 200 |
+| GET | /question-sets | List question sets with pagination, sorting, and filtering | 200 |
 | GET | /question-sets/:id/questions | List a question set's questions and choices | 200 |
+| POST | /question-sets/:id/cover | Upload a PNG or JPEG cover image (`ADMIN` or `HOST`) | 200 |
 | POST | /game-sessions | Create a game session | 201 |
+| GET | /game-sessions/:id | Read game session details, players, and participants | 200 |
 | POST | /game-sessions/:id/players | Join a game session | 201 |
 | POST | /game-sessions/:id/start | Start a lobby | 200 |
+| POST | /game-sessions/:id/answers | Submit an answer and update server-side score and HP | 201 |
 | POST | /game-sessions/:id/finish | Finish a game and record results | 200 |
 
 ## What "completed" means in my game
 
-A player is considered to have completed the game when their participant has a final result recorded in the `game_results` table when the match ends. This means the player is included in the final results whether they remained active or were eliminated before the game ended.
+A player is considered to have completed the game when their participant has a final result recorded in the `game_results` table with `final_status = 'COMPLETED'` when the match ends.
 
 ## Tables
 

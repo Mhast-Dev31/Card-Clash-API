@@ -1,0 +1,703 @@
+openapi: 3.0.3
+info:
+  title: Card Clash API
+  version: 1.0.0
+  description: >
+    REST API for Card Clash, a multiplayer educational trivia card game for the
+    SorSU Bulan Campus library. Implements Hub Contract v1.3. Every error
+    answers { "error": { "code", "message" } }.
+
+    Log in with POST /auth/login, then click Authorize and paste the token.
+  contact:
+    name: Mhax Santy D. De Venecia (Mhast-Dev31)
+servers:
+  - url: /api/v1
+    description: Current server
+  - url: https://card-clash-api-mhast.onrender.com/api/v1
+    description: Production Render server
+tags:
+  - name: Hub Contract
+    description: Endpoints used by the Library Game Hub
+  - name: Accounts
+    description: Player registration, login, and profile lookup
+  - name: Question Bank
+    description: Question sets, questions, choices, and cover image uploads
+  - name: Gameplay
+    description: Game session creation, lobby joins, match start, answers, and completion
+  - name: Documentation
+    description: OpenAPI specification and interactive Swagger UI
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT returned by POST /auth/login
+    hubKey:
+      type: apiKey
+      in: header
+      name: X-Hub-Key
+      description: Key sent by the Library Game Hub
+  responses:
+    BadRequest:
+      description: Invalid parameters, query string, or JSON payload
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Missing, expired, or invalid authentication credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Authenticated user does not have permission for this action
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Request conflicts with existing data or current resource state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    PayloadTooLarge:
+      description: Uploaded file exceeds the 1 MB size limit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: VALIDATION_FAILED
+            message:
+              type: string
+              example: school_id is required
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+    User:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          example: 1
+        school_id:
+          type: string
+          example: 2099-0001
+        full_name:
+          type: string
+          example: Demo Player One
+        email:
+          type: string
+          format: email
+          example: demo.player.one@test
+        role:
+          type: string
+          enum:
+            - PLAYER
+            - HOST
+            - ADMIN
+    Meta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 1
+        pages:
+          type: integer
+          example: 1
+    QuestionSet:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Card Clash Demo Questions
+        description:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          example: Computer Science
+        grade_level:
+          type: string
+          example: College
+        cover_url:
+          type: string
+          nullable: true
+          example: /uploads/covers/set-1-uuid.png
+    Choice:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        choice_index:
+          type: integer
+          example: 1
+        choice_text:
+          type: string
+          example: HyperText Markup Language
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        question_set_id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: What does HTML stand for?
+        type:
+          type: string
+          example: MULTIPLE_CHOICE
+        time_limit_sec:
+          type: integer
+          example: 20
+        difficulty:
+          type: string
+          example: EASY
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Choice"
+    GameSession:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        join_code:
+          type: string
+          example: "442084"
+        question_set_id:
+          type: integer
+          example: 1
+        mode:
+          type: string
+          enum:
+            - SOLO
+            - TEAM
+        status:
+          type: string
+          enum:
+            - LOBBY
+            - ACTIVE
+            - CLOSED
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+paths:
+  /health:
+    get:
+      tags:
+        - Hub Contract
+      summary: Check API and database health
+      responses:
+        "200":
+          description: API is healthy and database is reachable
+        "503":
+          description: Database is unavailable
+  /game-info:
+    get:
+      tags:
+        - Hub Contract
+      summary: Read Card Clash game metadata
+      responses:
+        "200":
+          description: Game metadata for the Library Game Hub
+  /results:
+    get:
+      tags:
+        - Hub Contract
+      summary: Read finished game results for the Hub
+      description: Finished games ordered oldest first, each with ranked players and top-three podium.
+      security:
+        - hubKey: []
+      parameters:
+        - name: since
+          in: query
+          description: Return only games ending after this ISO 8601 timestamp
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Finished games feed for the Hub
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /auth/register:
+    post:
+      tags:
+        - Accounts
+      summary: Register a player account
+      description: Creates a PLAYER account. Any role sent in the request body is ignored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - school_id
+                - full_name
+                - email
+                - password
+              properties:
+                school_id:
+                  type: string
+                  maxLength: 20
+                  example: 2099-3001
+                full_name:
+                  type: string
+                  maxLength: 100
+                  example: Nina Cruz
+                email:
+                  type: string
+                  format: email
+                  example: nina@cardclash.test
+                password:
+                  type: string
+                  minLength: 8
+                  example: Pass-2026
+      responses:
+        "201":
+          description: Account created as PLAYER
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /auth/login:
+    post:
+      tags:
+        - Accounts
+      summary: Log in and receive a JWT
+      description: Returns an identical 401 INVALID_CREDENTIALS response for unknown school IDs and wrong passwords.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - school_id
+                - password
+              properties:
+                school_id:
+                  type: string
+                  example: 2099-0001
+                password:
+                  type: string
+                  example: Demo-Pass-2026
+      responses:
+        "200":
+          description: Login succeeded
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /auth/me:
+    get:
+      tags:
+        - Accounts
+      summary: Read the authenticated account
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current authenticated user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /question-sets:
+    get:
+      tags:
+        - Question Bank
+      summary: List question sets with pagination, sorting, and filters
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [id, title, subject, grade_level]
+            default: id
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: subject
+          in: query
+          schema:
+            type: string
+        - name: grade_level
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated question sets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/QuestionSet"
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /question-sets/{id}/questions:
+    get:
+      tags:
+        - Question Bank
+      summary: List questions and answer choices in a question set
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Questions and choices without exposing answer keys
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Question"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /question-sets/{id}/cover:
+    post:
+      tags:
+        - Question Bank
+      summary: Upload a PNG or JPEG cover image for a question set
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - cover
+              properties:
+                cover:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Cover uploaded and saved on the question set
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+  /game-sessions:
+    post:
+      tags:
+        - Gameplay
+      summary: Create a new game session lobby
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_set_id
+              properties:
+                question_set_id:
+                  type: integer
+                  minimum: 1
+                  example: 1
+                mode:
+                  type: string
+                  enum: [SOLO, TEAM]
+                  default: SOLO
+      responses:
+        "201":
+          description: Game session created in LOBBY state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session:
+                    $ref: "#/components/schemas/GameSession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /game-sessions/{id}:
+    get:
+      tags:
+        - Gameplay
+      summary: Read session status, joined players, and participants
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Game session details
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /game-sessions/{id}/players:
+    post:
+      tags:
+        - Gameplay
+      summary: Join a game session lobby as a player
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nickname
+              properties:
+                nickname:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                  example: Card Ace
+      responses:
+        "201":
+          description: Player joined and assigned a seat
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /game-sessions/{id}/start:
+    post:
+      tags:
+        - Gameplay
+      summary: Start a lobby session and deal participant decks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Session started and decks created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /game-sessions/{id}/answers:
+    post:
+      tags:
+        - Gameplay
+      summary: Submit a question answer and update server-side score and HP
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_id
+                - choice_id
+              properties:
+                question_id:
+                  type: integer
+                  minimum: 1
+                  example: 1
+                choice_id:
+                  type: integer
+                  minimum: 1
+                  example: 1
+      responses:
+        "201":
+          description: Answer evaluated and recorded
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /game-sessions/{id}/finish:
+    post:
+      tags:
+        - Gameplay
+      summary: Finish an active game session and record final results
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Session closed and final results recorded
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /openapi.json:
+    get:
+      tags:
+        - Documentation
+      summary: Read the OpenAPI 3 specification JSON
+      responses:
+        "200":
+          description: OpenAPI 3 JSON document
+  /docs/:
+    get:
+      tags:
+        - Documentation
+      summary: Open interactive Swagger UI documentation
+      responses:
+        "200":
+          description: Swagger UI HTML page
