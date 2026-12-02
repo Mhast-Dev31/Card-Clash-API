@@ -47,7 +47,7 @@ The automated test suite comprises **34 Jest tests across 9 test files** (unit t
 
 ## 6. Deployment
 
-The [Render Blueprint](file:///c:/Users/Mhax/OneDrive/Documents/De%20VEnecia/Card-Clash-API/render.yaml) provisions the `card-clash-api-mhast` Node service and `card-clash-api-mhast-db` PostgreSQL database in Singapore (`free` plan). On startup, `npm run start:render` applies pending migrations (`sequelize-cli db:migrate`), creates the initial administrator via `scripts/create-admin.js`, and starts `src/server.js`. The live base URL is `https://card-clash-api-mhast.onrender.com/api/v1` (note that free-plan instances sleep when idle and need up to 60 seconds on cold start).
+The [Render Blueprint](../render.yaml) provisions the `card-clash-api-mhast` Node service and `card-clash-api-mhast-db` PostgreSQL database in Singapore (`free` plan). On startup, `npm run start:render` applies pending migrations (`sequelize-cli db:migrate`), creates the initial administrator via `scripts/create-admin.js`, and starts `src/server.js`. The live base URL is `https://card-clash-api-mhast.onrender.com/api/v1` (note that free-plan instances sleep when idle and need up to 60 seconds on cold start).
 
 ## 7. Decisions and their reasons
 
