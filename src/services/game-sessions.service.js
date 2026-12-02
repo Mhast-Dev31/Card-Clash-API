@@ -198,7 +198,7 @@ async function submitAnswer(sessionId, userId, { question_id, choice_id }) {
     }
 
     const alreadyAnswered = await gameSessionsRepository.findAnswerByCardAndParticipant(
-      card.id,
+      card.card_id,
       caller.participant_id,
       { transaction }
     );
@@ -216,7 +216,7 @@ async function submitAnswer(sessionId, userId, { question_id, choice_id }) {
     const answer = await gameSessionsRepository.insertAnswer(
       {
         sessionId,
-        cardId: card.id,
+        cardId: card.card_id,
         participantId: caller.participant_id,
         playerId: caller.player_id,
         selectedChoice: questionChoice.choice_index,
@@ -226,7 +226,7 @@ async function submitAnswer(sessionId, userId, { question_id, choice_id }) {
       },
       { transaction }
     );
-    await gameSessionsRepository.markCardUsed(card.id, { transaction });
+    await gameSessionsRepository.markCardUsed(card.card_id, { transaction });
     await gameSessionsRepository.updateParticipantScoreAndHp(
       caller.participant_id,
       { score: nextScore, hp: nextHp, status: nextStatus },
