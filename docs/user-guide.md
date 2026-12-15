@@ -14,7 +14,7 @@ A player counts as having completed the game when the finish operation writes a 
 
 ## Hosts
 
-1. Prepare question sets and upload optional PNG/JPEG cover images (`<= 1 MB`) using `POST /question-sets/:id/cover` (requires `HOST` or `ADMIN`).
+1. Create and manage question sets using `POST /question-sets`, `GET /question-sets/:id`, `PATCH /question-sets/:id`, and `DELETE /question-sets/:id`, add questions with choices via `POST /question-sets/:id/questions`, and upload optional PNG/JPEG cover images (`<= 1 MB`) using `POST /question-sets/:id/cover` (all require `HOST` or `ADMIN`).
 2. Create a match lobby with `POST /game-sessions` (`question_set_id` and `mode`: `SOLO` or `TEAM`) and share the generated 6-digit `join_code`.
 3. Once players join, call `POST /game-sessions/:id/start` to allocate participants, decks, and cards and move the session to `ACTIVE`.
 4. After gameplay concludes, call `POST /game-sessions/:id/finish` to aggregate scores and HP into `game_results` and close the session (`CLOSED`).

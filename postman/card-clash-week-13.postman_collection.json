@@ -18,6 +18,14 @@
       "value": ""
     },
     {
+      "key": "tempSetId",
+      "value": ""
+    },
+    {
+      "key": "createdQuestionId",
+      "value": ""
+    },
+    {
       "key": "sessionId",
       "value": ""
     },
@@ -732,6 +740,467 @@
                   "pm.test(\"filters by subject\", function () {",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().data).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List question sets (search keyword)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets?search=Computer"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"searches sets by keyword\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get question set by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns question set details\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().question_set.id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get missing question set returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404 QUESTION_SET_NOT_FOUND\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"QUESTION_SET_NOT_FOUND\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create question set unauthenticated returns 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Unauth Set\",\"subject\":\"Computer Science\",\"grade_level\":\"College\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 401 AUTH_REQUIRED\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"AUTH_REQUIRED\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create question set as PLAYER returns 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{player1Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Forbidden Set\",\"subject\":\"Computer Science\",\"grade_level\":\"College\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 403 FORBIDDEN\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"FORBIDDEN\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create question set as ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Demo SQL Basics\",\"description\":\"Temporary question set for CRUD demo\",\"subject\":\"Computer Science\",\"grade_level\":\"College\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"creates question set and saves tempSetId\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const qSet = pm.response.json().question_set;",
+                  "  pm.expect(qSet.id).to.be.a(\"number\");",
+                  "  pm.expect(qSet.title).to.eql(\"Demo SQL Basics\");",
+                  "  pm.collectionVariables.set(\"tempSetId\", qSet.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get newly created question set",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reads newly created question set\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().question_set.title).to.eql(\"Demo SQL Basics\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add question with invalid choices returns 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}/questions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Invalid answer key test?\",\"choices\":[{\"choice_text\":\"A\",\"is_correct\":true},{\"choice_text\":\"B\",\"is_correct\":true}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400 INVALID_CHOICES\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"INVALID_CHOICES\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add question to created set",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}/questions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Which SQL clause filters grouped rows?\",\"type\":\"MULTIPLE_CHOICE\",\"difficulty\":\"MEDIUM\",\"time_limit_sec\":20,\"choices\":[{\"choice_text\":\"HAVING\",\"is_correct\":true},{\"choice_text\":\"ORDER BY\",\"is_correct\":false}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"adds question with two choices\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const question = pm.response.json().question;",
+                  "  pm.expect(question.difficulty).to.eql(\"MEDIUM\");",
+                  "  pm.expect(question.choices).to.have.lengthOf(2);",
+                  "  pm.collectionVariables.set(\"createdQuestionId\", question.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update question set empty body returns 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 400 NO_FIELDS_TO_UPDATE\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"NO_FIELDS_TO_UPDATE\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update created question set",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Demo SQL Basics (Updated)\",\"grade_level\":\"University\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"updates question set title and grade level\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const qSet = pm.response.json().question_set;",
+                  "  pm.expect(qSet.title).to.eql(\"Demo SQL Basics (Updated)\");",
+                  "  pm.expect(qSet.grade_level).to.eql(\"University\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete in-use question set returns 409",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 409 QUESTION_SET_IN_USE\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"QUESTION_SET_IN_USE\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete created question set",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"deletes unused question set with 204\", function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify deleted question set returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/question-sets/{{tempSetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"answers 404 QUESTION_SET_NOT_FOUND\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error.code).to.eql(\"QUESTION_SET_NOT_FOUND\");",
+                  "  pm.expect(body.error.message).to.be.a(\"string\");",
                   "});"
                 ]
               }

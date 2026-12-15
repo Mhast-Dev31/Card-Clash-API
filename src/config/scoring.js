@@ -1,0 +1,13 @@
+const DEFAULT_POINTS = {
+  EASY: { SOLO: 150, TEAM: 100 },
+  MEDIUM: { SOLO: 300, TEAM: 200 },
+  HARD: { SOLO: 450, TEAM: 300 },
+};
+
+const COLOR_BY_DIFFICULTY = {
+  EASY: 'GREEN',
+  MEDIUM: 'YELLOW',
+  HARD: 'RED',
+};
+
+module.exports = { DEFAULT_POINTS, COLOR_BY_DIFFICULTY };

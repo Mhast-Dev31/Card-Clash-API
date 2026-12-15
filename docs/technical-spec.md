@@ -4,7 +4,7 @@ Version 1.0.0, SE1 final build. Developer: Mhax Santy D. De Venecia (Mhast-Dev31
 
 ## 1. Purpose and scope
 
-Card Clash is a multiplayer educational trivia card game for the SorSU Bulan Campus library. Players register accounts, join match lobbies, answer timed questions to earn points while preserving HP, and compete for top leaderboard rankings. Hosts and administrators manage question-set covers and match progression, while the Library Game Hub polls finished match results via a protected API key. SE1 delivers the complete PostgreSQL schema, REST API, automated tests, OpenAPI documentation, and Render deployment; SE2 will build the browser frontend client.
+Card Clash is a multiplayer educational trivia card game for the SorSU Bulan Campus library. Players register accounts, join match lobbies, answer timed questions to earn points while preserving HP, and compete for top leaderboard rankings. Hosts and administrators manage question sets, questions, covers, and match progression, while the Library Game Hub polls finished match results via a protected API key. SE1 delivers the complete PostgreSQL schema, REST API, automated tests, OpenAPI documentation, and Render deployment; SE2 will build the browser frontend client.
 
 ## 2. Architecture
 
@@ -35,7 +35,7 @@ PostgreSQL and migrations enforce NOT NULL fields, foreign-key relationships (`R
 |---|---|
 | Passwords | `bcryptjs` hashes `password_hash` (cost 10); login uses `DUMMY_HASH` to avoid timing leaks |
 | Login and tokens | `jsonwebtoken` issues `HS256` JWTs verified by `currentUser` (`Bearer <token>`) |
-| Roles | `POST /auth/register` hardcodes `PLAYER`; `POST /question-sets/:id/cover` requires `HOST` or `ADMIN` |
+| Roles | `POST /auth/register` hardcodes `PLAYER`; question-set CRUD, `POST /question-sets/:id/questions`, and `POST /question-sets/:id/cover` require `HOST` or `ADMIN` |
 | Input | `express-validator` rules, `matchedData`, whitelisted sort columns, and `multer` PNG/JPEG <= 1 MB limits |
 | Game trust boundary | The server computes answer correctness, points, HP penalties, `game_results`, and podium ranks |
 | Browsers (CORS) | Only origins listed in `CORS_ORIGINS` receive `Access-Control-Allow-Origin` headers |
@@ -43,7 +43,7 @@ PostgreSQL and migrations enforce NOT NULL fields, foreign-key relationships (`R
 
 ## 5. Quality
 
-The automated test suite comprises **34 Jest tests across 9 test files** (unit tests using `jest.mock` for services and error mapping, plus `supertest` HTTP integration suites against `<DB_NAME>_test`), achieving **95.57% line coverage** in `src/`. The Postman collection executes **58 requests and assertions** through Newman on a freshly reset database, playing a match to `/results`. `npm run check` (`scripts/ci-check.js`) verifies all criteria from scratch locally and in GitHub Actions.
+The automated test suite comprises **44 Jest tests across 10 test files** (unit tests using `jest.mock` for services and error mapping, plus `supertest` HTTP integration suites against `<DB_NAME>_test`), achieving **96.4% line coverage** in `src/`. The Postman collection executes **72 requests and assertions** through Newman on a freshly reset database, playing a match to `/results`. `npm run check` (`scripts/ci-check.js`) verifies all criteria from scratch locally and in GitHub Actions.
 
 ## 6. Deployment
 

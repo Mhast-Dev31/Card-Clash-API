@@ -2,6 +2,12 @@
 
 All notable changes to the Card Clash API are documented in this file.
 
+## 1.1.0 - 2026-12-15
+
+### Added
+- Full question bank CRUD endpoints (`POST /api/v1/question-sets`, `GET /api/v1/question-sets/:id`, `PATCH /api/v1/question-sets/:id`, `DELETE /api/v1/question-sets/:id`, and `POST /api/v1/question-sets/:id/questions`) with `HOST`/`ADMIN` authorization and transactional choice validation.
+- Keyword search filter (`?search=`) on `GET /api/v1/question-sets`.
+
 ## 1.0.0 - 2026-12-03
 
 ### Added

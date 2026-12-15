@@ -68,7 +68,12 @@ Base URL: `http://localhost:3001/api/v1`
 | POST | /auth/login | Log in and receive a JWT | 200 |
 | GET | /auth/me | Read the authenticated account | 200 |
 | GET | /question-sets | List question sets with pagination, sorting, and filtering | 200 |
+| POST | /question-sets | Create a question set (`ADMIN` or `HOST`) | 201 |
+| GET | /question-sets/:id | Read a single question set | 200 |
+| PATCH | /question-sets/:id | Update a question set (`ADMIN` or `HOST`) | 200 |
+| DELETE | /question-sets/:id | Delete an unused question set (`ADMIN` or `HOST`) | 204 |
 | GET | /question-sets/:id/questions | List a question set's questions and choices | 200 |
+| POST | /question-sets/:id/questions | Add a question with choices (`ADMIN` or `HOST`) | 201 |
 | POST | /question-sets/:id/cover | Upload a PNG or JPEG cover image (`ADMIN` or `HOST`) | 200 |
 | POST | /game-sessions | Create a game session | 201 |
 | GET | /game-sessions/:id | Read game session details, players, and participants | 200 |

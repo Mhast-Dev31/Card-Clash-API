@@ -405,6 +405,10 @@ paths:
           in: query
           schema:
             type: string
+        - name: search
+          in: query
+          schema:
+            type: string
       responses:
         "200":
           description: Paginated question sets
@@ -421,6 +425,152 @@ paths:
                     $ref: "#/components/schemas/Meta"
         "400":
           $ref: "#/components/responses/BadRequest"
+    post:
+      tags:
+        - Question Bank
+      summary: Create a new question set
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - subject
+                - grade_level
+              properties:
+                title:
+                  type: string
+                  example: Web Engineering Trivia
+                description:
+                  type: string
+                  nullable: true
+                  example: Questions on HTTP, REST, and PostgreSQL
+                subject:
+                  type: string
+                  example: Computer Science
+                grade_level:
+                  type: string
+                  example: College
+      responses:
+        "201":
+          description: Question set created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  question_set:
+                    $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /question-sets/{id}:
+    get:
+      tags:
+        - Question Bank
+      summary: Read a single question set
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Question set details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  question_set:
+                    $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Question Bank
+      summary: Update an existing question set
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: Updated Trivia Set
+                description:
+                  type: string
+                  nullable: true
+                subject:
+                  type: string
+                grade_level:
+                  type: string
+      responses:
+        "200":
+          description: Question set updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  question_set:
+                    $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Question Bank
+      summary: Delete an unused question set and its questions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Question set deleted
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /question-sets/{id}/questions:
     get:
       tags:
@@ -447,6 +597,70 @@ paths:
                       $ref: "#/components/schemas/Question"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags:
+        - Question Bank
+      summary: Add a question with answer choices to a question set
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+                - choices
+              properties:
+                text:
+                  type: string
+                  example: Which HTTP status code indicates a resource was deleted with no body?
+                type:
+                  type: string
+                  enum: [MULTIPLE_CHOICE, TRUE_FALSE]
+                  default: MULTIPLE_CHOICE
+                time_limit_sec:
+                  type: integer
+                  minimum: 5
+                  maximum: 300
+                  default: 20
+                difficulty:
+                  type: string
+                  enum: [EASY, MEDIUM, HARD]
+                  default: EASY
+                choices:
+                  type: array
+                  minItems: 2
+                  maxItems: 6
+                  items:
+                    type: object
+                    required:
+                      - choice_text
+                      - is_correct
+                    properties:
+                      choice_text:
+                        type: string
+                      is_correct:
+                        type: boolean
+      responses:
+        "201":
+          description: Question and choices created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
   /question-sets/{id}/cover:

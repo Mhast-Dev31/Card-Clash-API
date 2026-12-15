@@ -57,11 +57,49 @@ List question sets with pagination, sorting, and filters
 
 Responses: 200, 400
 
+## POST /question-sets
+
+Create a new question set
+
+Security: `bearerAuth`
+
+Responses: 201, 400, 401, 403
+
+## GET /question-sets/{id}
+
+Read a single question set
+
+Responses: 200, 400, 404
+
+## PATCH /question-sets/{id}
+
+Update an existing question set
+
+Security: `bearerAuth`
+
+Responses: 200, 400, 401, 403, 404
+
+## DELETE /question-sets/{id}
+
+Delete an unused question set and its questions
+
+Security: `bearerAuth`
+
+Responses: 204, 400, 401, 403, 404, 409
+
 ## GET /question-sets/{id}/questions
 
 List questions and answer choices in a question set
 
 Responses: 200, 400, 404
+
+## POST /question-sets/{id}/questions
+
+Add a question with answer choices to a question set
+
+Security: `bearerAuth`
+
+Responses: 201, 400, 401, 403, 404
 
 ## POST /question-sets/{id}/cover
 
