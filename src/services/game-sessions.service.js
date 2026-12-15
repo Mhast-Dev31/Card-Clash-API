@@ -3,18 +3,7 @@ const { sequelize } = require('../models');
 const questionBankRepository = require('../repositories/question-bank.repository');
 const gameSessionsRepository = require('../repositories/game-sessions.repository');
 const { badRequest, conflict, forbidden, notFound } = require('../errors/app-error');
-
-const DEFAULT_POINTS = {
-  EASY: { SOLO: 150, TEAM: 100 },
-  MEDIUM: { SOLO: 300, TEAM: 200 },
-  HARD: { SOLO: 450, TEAM: 300 },
-};
-
-const COLOR_BY_DIFFICULTY = {
-  EASY: 'GREEN',
-  MEDIUM: 'YELLOW',
-  HARD: 'RED',
-};
+const { DEFAULT_POINTS, COLOR_BY_DIFFICULTY } = require('../config/scoring');
 
 function pointsForQuestion(mode, questionRow) {
   const normalizedMode = mode === 'TEAM' ? 'TEAM' : 'SOLO';

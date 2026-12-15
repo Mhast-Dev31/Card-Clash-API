@@ -7,10 +7,42 @@ async function listQuestionSets(req, res) {
   res.status(200).json(result);
 }
 
+async function getQuestionSet(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const questionSet = await questionBankService.getQuestionSet(id);
+  res.status(200).json({ question_set: questionSet });
+}
+
+async function createQuestionSet(req, res) {
+  const payload = matchedData(req, { locations: ['body'] });
+  const questionSet = await questionBankService.createQuestionSet(payload);
+  res.status(201).json({ question_set: questionSet });
+}
+
+async function updateQuestionSet(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const payload = matchedData(req, { locations: ['body'] });
+  const questionSet = await questionBankService.updateQuestionSet(id, payload);
+  res.status(200).json({ question_set: questionSet });
+}
+
+async function deleteQuestionSet(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  await questionBankService.deleteQuestionSet(id);
+  res.status(204).send();
+}
+
 async function listQuestions(req, res) {
   const { id } = matchedData(req, { locations: ['params'] });
   const data = await questionBankService.listQuestions(id);
   res.status(200).json({ data });
+}
+
+async function createQuestion(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const payload = matchedData(req, { locations: ['body'] });
+  const question = await questionBankService.createQuestion(id, payload);
+  res.status(201).json({ question });
 }
 
 async function uploadCover(req, res) {
@@ -19,4 +51,13 @@ async function uploadCover(req, res) {
   res.status(200).json({ question_set: questionSet });
 }
 
-module.exports = { listQuestionSets, listQuestions, uploadCover };
+module.exports = {
+  listQuestionSets,
+  getQuestionSet,
+  createQuestionSet,
+  updateQuestionSet,
+  deleteQuestionSet,
+  listQuestions,
+  createQuestion,
+  uploadCover,
+};
