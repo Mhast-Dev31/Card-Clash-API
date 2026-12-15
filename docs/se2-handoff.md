@@ -16,7 +16,7 @@
 | Screen | Endpoints |
 |---|---|
 | Login and registration | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
-| Question bank and covers | `GET /question-sets`, `GET /question-sets/:id/questions`, `POST /question-sets/:id/cover` |
+| Question bank and covers | `GET /question-sets`, `POST /question-sets`, `GET /question-sets/:id`, `PATCH /question-sets/:id`, `DELETE /question-sets/:id`, `GET /question-sets/:id/questions`, `POST /question-sets/:id/questions`, `POST /question-sets/:id/cover` |
 | Match lobby | `POST /game-sessions`, `GET /game-sessions/:id`, `POST /game-sessions/:id/players`, `POST /game-sessions/:id/start` |
 | Active question round | `GET /question-sets/:id/questions`, `POST /game-sessions/:id/answers`, `POST /game-sessions/:id/finish` |
 | Match results & Hub feed | `GET /results` (Hub key only, server-side) and `GET /game-sessions/:id` |
@@ -25,6 +25,6 @@
 
 1. Add dedicated API flows and UI for Power Cards (`power_cards`, `participant_power_cards`), revival aid requests (`aid_requests`, `revivals`), and comeback challenges (`comeback_challenges`, `comeback_cards`).
 2. Add `TEAM` mode team-creation and teammate pairing endpoints on top of `participants` and `participant_members`.
-3. Add instructor/admin CRUD endpoints to create and edit question sets, questions, and choices instead of relying solely on database seeders.
+3. Add `GET`/`PATCH`/`DELETE` management endpoints for individual questions and choices if hosts need fine-grained per-question editing.
 4. Add real-time lobby and round state synchronization using WebSockets or short-interval polling.
 5. Configure persistent object storage (such as S3 or Cloudinary) if uploaded question-set covers must survive Render free-tier container restarts.
