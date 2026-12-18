@@ -18,3 +18,9 @@ uploads/*/*
 
 # test coverage
 coverage/
+
+# Postman local workspace & environments (may contain secrets)
+.postman/
+postman/collections/
+postman/environments/
+postman/globals/
